@@ -15,4 +15,24 @@ auth:
     headerPrefix: Bearer
     queryParamKey: token
     header: "{}"
+scripts:
+  - type: afterResponse
+    code: |
+      const vinDecode = pm.require('npm:vin-decode@0.2.0');
+      const qaWorkshopPackage = pm.require('@postvehicle-enterprise-team-be0e0211-76e5-4cff-9320-121924fd/qa_workshop_package');
+
+       var response = pm.response.json();
+      pm.test("VIN is a string with valid format", function () {
+         console.log('Validating VIN for '+response.vehicle.vin);
+          pm.expect(response.vehicle.vin).to.be.a('string');
+          pm.expect(qaWorkshopPackage.isValidVIN(response.vehicle.vin)).to.be.true;    
+          console.log("Decoding VIN ...... ");
+          console.log(vinDecode(response.vehicle.vin).decode());
+      });
+    language: text/javascript
+    packages:
+      npm:vin-decode@0.2.0:
+        id: npm:vin-decode@0.2.0
+      "@postvehicle-enterprise-team-be0e0211-76e5-4cff-9320-121924fd/qa_workshop_package":
+        id: 019f5f43-b752-722c-b738-8499fefb64d7
 order: 2000
